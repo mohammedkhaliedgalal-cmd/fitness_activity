@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
 
 import '../app_translations.dart';
+import '../language_controller.dart';
 
-import 'account_screen.dart';
+import 'auth_screen.dart';
 import 'activity_screen.dart';
 import 'add_comment_screen.dart';
 import 'all_images_screen.dart';
@@ -49,7 +51,8 @@ class MainNavigationScreen extends StatefulWidget {
       _MainNavigationScreenState();
 }
 
-class _MainNavigationScreenState extends State<MainNavigationScreen> {
+class _MainNavigationScreenState
+    extends State<MainNavigationScreen> {
   int currentIndex = 0;
 
   final List<Widget> screens = const [
@@ -59,12 +62,28 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     MapScreen(),
   ];
 
-  String get languageCode {
-    return Localizations.localeOf(context).languageCode;
+  String get languageCode =>
+      LanguageController.locale.value.languageCode;
+
+  String t(String key) =>
+      AppTranslations.text(languageCode, key);
+
+  @override
+  void initState() {
+    super.initState();
+    LanguageController.locale.addListener(_onLanguageChanged);
   }
 
-  String t(String key) {
-    return AppTranslations.text(key, languageCode);
+  @override
+  void dispose() {
+    LanguageController.locale.removeListener(_onLanguageChanged);
+    super.dispose();
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   void openScreen(Widget screen) {
@@ -75,7 +94,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (context) => screen,
+          builder: (_) => screen,
         ),
       );
     });
@@ -84,6 +103,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   void toggleDarkMode() {
     Navigator.of(context).pop();
     widget.onDarkModeChanged();
+  }
+
+  void openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const NotificationsScreen(),
+      ),
+    );
   }
 
   @override
@@ -101,24 +128,22 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ),
         ),
         centerTitle: true,
-        backgroundColor:
-            Theme.of(context).appBarTheme.backgroundColor,
-        foregroundColor:
-            Theme.of(context).appBarTheme.foregroundColor,
         elevation: 0,
+        actions: [
+          IconButton(
+            onPressed: openNotifications,
+            tooltip: t('notifications'),
+            icon: const Icon(
+              Icons.notifications_outlined,
+            ),
+          ),
+        ],
       ),
-
-      // =========================
-      // DRAWER
-      // =========================
       drawer: Drawer(
         child: SafeArea(
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              // =========================
-              // DRAWER HEADER
-              // =========================
               Container(
                 padding: const EdgeInsets.fromLTRB(
                   20,
@@ -136,9 +161,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                       child: Icon(
                         Icons.fitness_center,
                         size: 30,
-                        color: isDark
-                            ? Colors.white
-                            : Colors.black,
+                        color:
+                            isDark ? Colors.white : Colors.black,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -153,7 +177,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'All Features',
+                      t('all_features'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -165,44 +189,34 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                   ],
                 ),
               ),
-
               const Divider(),
 
-              // =========================
-              // ACCOUNT
-              // =========================
               _buildDrawerSectionTitle(t('account')),
-
               _buildDrawerItem(
                 icon: Icons.person_outline,
                 title: t('account'),
-                targetScreen: const AccountScreen(),
+                targetScreen: const AuthScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.chat_outlined,
                 title: t('chat'),
                 targetScreen: const ChatScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.message_outlined,
                 title: t('messages'),
                 targetScreen: const MessagesScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.notifications_outlined,
                 title: t('notifications'),
                 targetScreen: const NotificationsScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.search,
                 title: t('search'),
                 targetScreen: const SearchScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.settings_outlined,
                 title: t('settings'),
@@ -211,47 +225,37 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
               const Divider(),
 
-              // =========================
-              // WORKOUT
-              // =========================
               _buildDrawerSectionTitle(t('workouts')),
-
               _buildDrawerItem(
                 icon: Icons.fitness_center,
                 title: t('library'),
                 targetScreen: const LibraryScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.play_circle_outline,
-                title: 'Library Play',
+                title: t('library_play'),
                 targetScreen: const LibraryPlayScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.music_note,
-                title: 'Playing',
+                title: t('playing'),
                 targetScreen: const PlayingScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.shuffle,
                 title: t('random'),
                 targetScreen: const RandomScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.sports_score,
                 title: t('duels'),
                 targetScreen: const DuelsScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.sports_mma,
-                title: 'Duel',
+                title: t('duel'),
                 targetScreen: const DuelScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.live_tv,
                 title: t('live_session'),
@@ -260,90 +264,71 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
               const Divider(),
 
-              // =========================
-              // COMMUNITY
-              // =========================
-              _buildDrawerSectionTitle('Community'),
-
+              _buildDrawerSectionTitle(t('community')),
               _buildDrawerItem(
                 icon: Icons.people_outline,
                 title: t('close_friends'),
                 targetScreen: const CloseFriendsScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.comment_outlined,
-                title: 'Add Comment',
+                title: t('add_comment'),
                 targetScreen: const AddCommentScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.edit_outlined,
-                title: 'Edit Profile',
+                title: t('edit_profile'),
                 targetScreen: const EditScreen(),
               ),
 
               const Divider(),
 
-              // =========================
-              // MORE
-              // =========================
-              _buildDrawerSectionTitle('More'),
-
+              _buildDrawerSectionTitle(t('more')),
               _buildDrawerItem(
                 icon: Icons.map_outlined,
-                title: 'Map Style',
+                title: t('map_style'),
                 targetScreen: const MapStyleScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.emoji_events_outlined,
                 title: t('reward'),
                 targetScreen: const RewardScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.info_outline,
-                title: 'Workout Details',
+                title: t('workout_details'),
                 targetScreen: const DetailsScrollScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.view_list_outlined,
                 title: t('workouts'),
                 targetScreen: const ScrollScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.list_alt_outlined,
-                title: 'Exercise List',
+                title: t('exercise_list'),
                 targetScreen: const Scroll1Screen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.show_chart,
-                title: 'Activity Progress',
+                title: t('activity_progress'),
                 targetScreen: const Scroll2Screen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.emoji_events_outlined,
-                title: 'Achievements',
+                title: t('achievements'),
                 targetScreen: const Scroll3Screen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.calendar_month_outlined,
-                title: 'Weekly Activity',
+                title: t('weekly_activity'),
                 targetScreen: const Scroll4Screen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.apps,
-                title: 'All',
+                title: t('all'),
                 targetScreen: const AllScreen(),
               ),
-
               _buildDrawerItem(
                 icon: Icons.workspace_premium_outlined,
                 title: t('pricing'),
@@ -352,44 +337,28 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
               const Divider(),
 
-              // =========================
-              // ALL IMAGES
-              // =========================
               _buildDrawerItem(
                 icon: Icons.photo_library_outlined,
-                title: 'All Images',
+                title: t('all_images'),
                 targetScreen: const AllImagesScreen(),
               ),
 
               const Divider(),
 
-              // =========================
-              // DARK MODE
-              // =========================
               ListTile(
                 leading: Icon(
                   isDark
                       ? Icons.light_mode_outlined
                       : Icons.dark_mode_outlined,
-                  color: isDark
-                      ? Colors.white
-                      : Colors.black87,
                 ),
                 title: Text(
-                  isDark
-                      ? 'Light Mode'
-                      : t('dark_mode'),
+                  isDark ? t('light_mode') : t('dark_mode'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 trailing: Switch(
                   value: isDark,
-                  activeThumbColor: Colors.black,
-                  activeTrackColor: Colors.white,
-                  inactiveThumbColor: Colors.grey,
-                  onChanged: (_) {
-                    toggleDarkMode();
-                  },
+                  onChanged: (_) => toggleDarkMode(),
                 ),
                 dense: true,
                 onTap: toggleDarkMode,
@@ -398,18 +367,10 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           ),
         ),
       ),
-
-      // =========================
-      // MAIN SCREENS
-      // =========================
       body: IndexedStack(
         index: currentIndex,
         children: screens,
       ),
-
-      // =========================
-      // BOTTOM NAVIGATION
-      // =========================
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
         onTap: (index) {
@@ -429,12 +390,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             label: t('home'),
           ),
           BottomNavigationBarItem(
-            icon: const Icon(
-              Icons.directions_walk_outlined,
-            ),
-            activeIcon: const Icon(
-              Icons.directions_walk,
-            ),
+            icon: const Icon(Icons.directions_walk_outlined),
+            activeIcon: const Icon(Icons.directions_walk),
             label: t('activity'),
           ),
           BottomNavigationBarItem(
@@ -452,17 +409,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  // =========================
-  // DRAWER SECTION TITLE
-  // =========================
   Widget _buildDrawerSectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        16,
-        12,
-        16,
-        8,
-      ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Text(
         title,
         maxLines: 1,
@@ -476,9 +425,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
   }
 
-  // =========================
-  // DRAWER ITEM
-  // =========================
   Widget _buildDrawerItem({
     required IconData icon,
     required String title,
@@ -490,9 +436,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     return ListTile(
       leading: Icon(
         icon,
-        color: isDark
-            ? Colors.white
-            : Colors.black87,
+        color: isDark ? Colors.white : Colors.black87,
       ),
       title: Text(
         title,
@@ -500,9 +444,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         overflow: TextOverflow.ellipsis,
       ),
       dense: true,
-      onTap: () {
-        openScreen(targetScreen);
-      },
+      onTap: () => openScreen(targetScreen),
     );
   }
 }

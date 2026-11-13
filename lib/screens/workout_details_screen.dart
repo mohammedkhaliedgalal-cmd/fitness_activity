@@ -1,8 +1,12 @@
+
 import 'package:flutter/material.dart';
 import 'workout_session_screen.dart';
 
 class WorkoutDetailsScreen extends StatelessWidget {
   const WorkoutDetailsScreen({super.key});
+
+  static const Color pink = Color(0xFFFF6F91);
+  static const Color backgroundPink = Color(0xFFFFE4E9);
 
   void openExerciseDetails(
     BuildContext context,
@@ -13,11 +17,7 @@ class WorkoutDetailsScreen extends StatelessWidget {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text(
-            name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
+          title: Text(name),
           content: Text(
             'Exercise: $name\n'
             'Duration: $duration\n\n'
@@ -29,9 +29,7 @@ class WorkoutDetailsScreen extends StatelessWidget {
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
+              onPressed: () => Navigator.pop(context),
               child: const Text(
                 'CLOSE',
                 style: TextStyle(
@@ -49,390 +47,371 @@ class WorkoutDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FA),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              // HEADER
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    height: 430,
+                    width: double.infinity,
+                    color: backgroundPink,
+                    child: Stack(
+                      alignment: Alignment.topCenter,
+                      children: [
+                        // Decorative circles
+                        Positioned(
+                          right: -75,
+                          top: -115,
+                          child: Container(
+                            width: 280,
+                            height: 280,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.8),
+                                width: 5,
+                              ),
+                            ),
+                          ),
+                        ),
 
-      // ==========================================
-      // APP BAR
-      // ==========================================
+                        Positioned(
+                          right: -30,
+                          top: -55,
+                          child: Container(
+                            width: 150,
+                            height: 150,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.8),
+                                width: 4,
+                              ),
+                            ),
+                          ),
+                        ),
 
-      appBar: AppBar(
-        title: const Text(
-          'Workout Details',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
-      ),
+                        // Back button
+                        Positioned(
+                          left: 24,
+                          top: 35,
+                          child: InkWell(
+                            onTap: () => Navigator.pop(context),
+                            borderRadius: BorderRadius.circular(50),
+                            child: Container(
+                              width: 58,
+                              height: 58,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.black.withValues(alpha: 0.10),
+                                  width: 2,
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.arrow_back_ios_new,
+                                size: 20,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ),
+                        ),
 
-      // ==========================================
-      // BODY
-      // ==========================================
+                        // Smaller workout image
+                        Positioned(
+                          top: 96,
+                          child: SizedBox(
+                            width: 90,
+                            height: 90,
+                            child: ClipOval(
+                              child: Image.asset(
+                                'assets/images/workout_hero.jpg',
+                                width: 90,
+                                height: 90,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    color: Colors.white,
+                                    child: const Icon(
+                                      Icons.fitness_center,
+                                      size: 35,
+                                      color: pink,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
 
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.only(top: 15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ==========================================
-            // WORKOUT IMAGE
-            // ==========================================
+                        // Difficulty and duration
+                        Positioned(
+                          top: 260,
+                          child: Row(
+                            children: [
+                              _tag('Easy'),
+                              const SizedBox(width: 10),
+                              _tag('4 min'),
+                            ],
+                          ),
+                        ),
 
-            Center(
-              child: Container(
-                width: 220,
-                height: 130,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
+                        // Workout title
+                        const Positioned(
+                          top: 302,
+                          left: 10,
+                          right: 10,
+                          child: Text(
+                            'Full-Body Workout',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+
+                        // Description
+                        const Positioned(
+                          top: 345,
+                          left: 12,
+                          right: 12,
+                          child: Text(
+                            'Shift stubborn body fat and build muscle',
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black38,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // Play button
+                  Positioned(
+                    bottom: -44,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: Material(
+                        color: pink,
+                        elevation: 12,
+                        shadowColor: pink.withValues(alpha: 0.45),
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const WorkoutSessionScreen(),
+                              ),
+                            );
+                          },
+                          child: const SizedBox(
+                            width: 90,
+                            height: 90,
+                            child: Icon(
+                              Icons.play_arrow_rounded,
+                              size: 36,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              // EXERCISES SECTION
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(24, 112, 24, 30),
+                decoration: const BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.05),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(42),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Exercises',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black54,
+                      ),
+                    ),
+
+                    const SizedBox(height: 28),
+
+                    _exerciseItem(
+                      context,
+                      'Bicep',
+                      '3 sets',
+                      Icons.fitness_center,
+                      const Color(0xFFFFEEF1),
+                    ),
+
+                    _exerciseItem(
+                      context,
+                      'Body-Back',
+                      '3 sets',
+                      Icons.accessibility_new,
+                      const Color(0xFFFFE0E6),
+                    ),
+
+                    _exerciseItem(
+                      context,
+                      'Body-Butt',
+                      '3 sets',
+                      Icons.sports_gymnastics,
+                      const Color(0xFFFFEEF1),
+                    ),
+
+                    _exerciseItem(
+                      context,
+                      'Legs and Core',
+                      '3 sets',
+                      Icons.directions_run,
+                      const Color(0xFFFFE0E6),
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    SizedBox(
+                      width: double.infinity,
+                      height: 55,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  const WorkoutSessionScreen(),
+                            ),
+                          );
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: pink,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                        ),
+                        child: const Text(
+                          'START WORKOUT',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: Image.asset(
-                    'assets/images/Workout Details.jpg',
-                    width: double.infinity,
-                    height: double.infinity,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: Colors.grey.shade200,
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Icons.fitness_center,
-                            size: 50,
-                            color: Colors.grey,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
               ),
-            ),
-
-            // ==========================================
-            // CONTENT
-            // ==========================================
-
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Full Body Workout',
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 25,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  const Text(
-                    'A complete workout designed to help you stay active and reach your fitness goals.',
-                    softWrap: true,
-                    style: TextStyle(
-                      fontSize: 15,
-                      color: Colors.grey,
-                      height: 1.5,
-                    ),
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  // ==========================================
-                  // WORKOUT INFORMATION
-                  // ==========================================
-
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(20),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: const Column(
-                      children: [
-                        _InfoRow(
-                          label: 'Duration',
-                          value: '45 Minutes',
-                        ),
-
-                        SizedBox(height: 18),
-
-                        _InfoRow(
-                          label: 'Calories',
-                          value: '320 kcal',
-                        ),
-
-                        SizedBox(height: 18),
-
-                        _InfoRow(
-                          label: 'Exercises',
-                          value: '8 Exercises',
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  const Text(
-                    'Exercises',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  _exerciseItem(
-                    context,
-                    'Warm Up',
-                    '5 min',
-                  ),
-
-                  _exerciseItem(
-                    context,
-                    'Squats',
-                    '3 sets',
-                  ),
-
-                  _exerciseItem(
-                    context,
-                    'Push Ups',
-                    '3 sets',
-                  ),
-
-                  _exerciseItem(
-                    context,
-                    'Lunges',
-                    '3 sets',
-                  ),
-
-                  _exerciseItem(
-                    context,
-                    'Plank',
-                    '60 sec',
-                  ),
-
-                  const SizedBox(height: 25),
-
-                  // ==========================================
-                  // START WORKOUT BUTTON
-                  // ==========================================
-
-                  SizedBox(
-                    width: double.infinity,
-                    height: 55,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                const WorkoutSessionScreen(),
-                          ),
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.black,
-                        foregroundColor: Colors.white,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                      ),
-                      child: const Text(
-                        'START WORKOUT',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 15),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
 
-  // ==========================================
-  // EXERCISE ITEM
-  // ==========================================
+  static Widget _tag(String text) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 17,
+        vertical: 9,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Text(
+        text,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.bold,
+          color: Colors.black,
+        ),
+      ),
+    );
+  }
 
   Widget _exerciseItem(
     BuildContext context,
     String name,
     String duration,
+    IconData icon,
+    Color iconBackground,
   ) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          openExerciseDetails(
-            context,
-            name,
-            duration,
-          );
-        },
-        borderRadius: BorderRadius.circular(15),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(15),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
+    return InkWell(
+      onTap: () {
+        openExerciseDetails(
+          context,
+          name,
+          duration,
+        );
+      },
+      borderRadius: BorderRadius.circular(18),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 24),
+        child: Row(
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: iconBackground,
+                shape: BoxShape.circle,
               ),
-            ],
-          ),
-          child: Row(
-            children: [
-              // ICON
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0F1F3),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.fitness_center,
-                  size: 22,
+              child: Icon(
+                icon,
+                size: 28,
+                color: Colors.black,
+              ),
+            ),
+
+            const SizedBox(width: 24),
+
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w500,
                   color: Colors.black,
                 ),
               ),
+            ),
 
-              const SizedBox(width: 12),
-
-              // NAME
-              Expanded(
-                child: Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              // DURATION
-              Flexible(
-                child: Text(
-                  duration,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.right,
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              const Icon(
-                Icons.arrow_forward_ios,
-                size: 14,
-                color: Colors.grey,
-              ),
-            ],
-          ),
+            const Icon(
+              Icons.chevron_right,
+              size: 27,
+              color: Colors.black,
+            ),
+          ],
         ),
       ),
-    );
-  }
-}
-
-// ==========================================
-// INFO ROW
-// ==========================================
-
-class _InfoRow extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _InfoRow({
-    required this.label,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: Colors.grey,
-            ),
-          ),
-        ),
-
-        const SizedBox(width: 15),
-
-        Flexible(
-          child: Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.right,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
