@@ -1,57 +1,52 @@
 import 'package:flutter/material.dart';
 
+import '../app_translations.dart';
+import '../language_controller.dart';
+
 import 'activity_screen.dart';
 import 'journey_screen.dart';
 import 'map_screen.dart';
 import 'my_workouts_screen.dart';
 
-// ==========================================
-// 1. DATA MODEL
-// ==========================================
-
 class HomeNavigationItem {
-  final String title;
-  final String subtitle;
+  final String titleKey;
+  final String subtitleKey;
   final IconData icon;
   final Widget destination;
 
   const HomeNavigationItem({
-    required this.title,
-    required this.subtitle,
+    required this.titleKey,
+    required this.subtitleKey,
     required this.icon,
     required this.destination,
   });
 }
-
-// ==========================================
-// 2. MAIN SCREEN
-// ==========================================
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   static final List<HomeNavigationItem> _navigationItems = [
     HomeNavigationItem(
-      title: 'Activity',
-      subtitle: 'Track your daily activity',
+      titleKey: 'activity',
+      subtitleKey: 'activity_subtitle',
       icon: Icons.directions_walk,
       destination: ActivityScreen(),
     ),
     HomeNavigationItem(
-      title: 'My Workouts',
-      subtitle: 'View your workouts',
+      titleKey: 'my_workouts',
+      subtitleKey: 'workouts_subtitle',
       icon: Icons.fitness_center,
       destination: MyWorkoutsScreen(),
     ),
     HomeNavigationItem(
-      title: 'Journey',
-      subtitle: 'Follow your fitness journey',
+      titleKey: 'journey',
+      subtitleKey: 'journey_subtitle',
       icon: Icons.flag_outlined,
       destination: JourneyScreen(),
     ),
     HomeNavigationItem(
-      title: 'Map',
-      subtitle: 'View your activity route',
+      titleKey: 'map',
+      subtitleKey: 'map_subtitle',
       icon: Icons.map_outlined,
       destination: MapScreen(),
     ),
@@ -59,51 +54,59 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFF7F8FA),
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
-        centerTitle: true,
-        title: const Text(
-          'Home',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
+    return ValueListenableBuilder<Locale>(
+      valueListenable: LanguageController.locale,
+      builder: (context, locale, child) {
+        final languageCode = locale.languageCode;
+
+        String t(String key) {
+          return AppTranslations.text(languageCode, key);
+        }
+
+        return Scaffold(
+          backgroundColor: const Color(0xFFF7F8FA),
+          appBar: AppBar(
+            backgroundColor: Colors.white,
+            foregroundColor: Colors.black,
+            elevation: 0,
+            centerTitle: true,
+            title: Text(
+              t('home'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+              ),
+            ),
           ),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const HomeHeaderImage(
-              imagePath: 'assets/images/Home.jpg',
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const HomeHeaderImage(
+                  imagePath: 'assets/images/Home.jpg',
+                ),
+                const SizedBox(height: 18),
+                HomeWelcomeText(
+                  title: t('welcome_back'),
+                  subtitle: t('keep_moving'),
+                ),
+                const SizedBox(height: 18),
+                NavigationCardList(
+                  items: _navigationItems,
+                  translate: t,
+                ),
+                const SizedBox(height: 8),
+              ],
             ),
-            const SizedBox(height: 18),
-            const HomeWelcomeText(
-              title: 'Welcome Back!',
-              subtitle: 'Keep moving and stay active every day.',
-            ),
-            const SizedBox(height: 18),
-            NavigationCardList(
-              items: _navigationItems,
-            ),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
-
-// ==========================================
-// 3. HOME HEADER IMAGE
-// ==========================================
 
 class HomeHeaderImage extends StatelessWidget {
   final String imagePath;
@@ -158,10 +161,6 @@ class HomeHeaderImage extends StatelessWidget {
   }
 }
 
-// ==========================================
-// 4. WELCOME TEXT
-// ==========================================
-
 class HomeWelcomeText extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -179,7 +178,7 @@ class HomeWelcomeText extends StatelessWidget {
       children: [
         Text(
           title,
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             fontSize: 22,
@@ -189,7 +188,7 @@ class HomeWelcomeText extends StatelessWidget {
         const SizedBox(height: 5),
         Text(
           subtitle,
-          maxLines: 2,
+          maxLines: 3,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
             color: Colors.grey,
@@ -201,16 +200,14 @@ class HomeWelcomeText extends StatelessWidget {
   }
 }
 
-// ==========================================
-// 5. NAVIGATION CARD LIST
-// ==========================================
-
 class NavigationCardList extends StatelessWidget {
   final List<HomeNavigationItem> items;
+  final String Function(String key) translate;
 
   const NavigationCardList({
     super.key,
     required this.items,
+    required this.translate,
   });
 
   @override
@@ -225,22 +222,21 @@ class NavigationCardList extends StatelessWidget {
       itemBuilder: (context, index) {
         return HomeNavigationCard(
           item: items[index],
+          translate: translate,
         );
       },
     );
   }
 }
 
-// ==========================================
-// 6. NAVIGATION CARD
-// ==========================================
-
 class HomeNavigationCard extends StatelessWidget {
   final HomeNavigationItem item;
+  final String Function(String key) translate;
 
   const HomeNavigationCard({
     super.key,
     required this.item,
+    required this.translate,
   });
 
   void _navigateToDestination(BuildContext context) {
@@ -258,9 +254,7 @@ class HomeNavigationCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(15),
       child: InkWell(
         borderRadius: BorderRadius.circular(15),
-        onTap: () {
-          _navigateToDestination(context);
-        },
+        onTap: () => _navigateToDestination(context),
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -295,8 +289,8 @@ class HomeNavigationCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      item.title,
-                      maxLines: 1,
+                      translate(item.titleKey),
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 15,
@@ -305,8 +299,8 @@ class HomeNavigationCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      item.subtitle,
-                      maxLines: 2,
+                      translate(item.subtitleKey),
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.grey,
